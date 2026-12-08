@@ -93,6 +93,7 @@ export function Books() {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + index * 0.1 }}
               onClick={() => setActiveFilter(filter)}
+              aria-pressed={activeFilter === filter}
               className={`px-6 py-3 font-bold uppercase tracking-wider text-sm transition-all border-2 ${
                 activeFilter === filter
                   ? "text-white border-[--urasawa-purple]"
@@ -112,12 +113,13 @@ export function Books() {
         {/* Books Grid */}
         <motion.div 
           layout
-          className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="book-grid"
         >
           {filteredBooks.map((book, index) => (
             <motion.div
               key={book.id}
               layout
+              className="h-full"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
@@ -127,7 +129,7 @@ export function Books() {
                 layout: { duration: 0.3 }
               }}
             >
-              <BookCard {...book} coverImage={cover(book)} tagline={labels[book.status]+(book.tagline ? ` · ${book.tagline}` : "")} />
+              <BookCard {...book} coverImage={cover(book)} status={labels[book.status]} tagline={book.tagline} />
             </motion.div>
           ))}
         </motion.div>

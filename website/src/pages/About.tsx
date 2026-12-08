@@ -1,2 +1,118 @@
-import {useProfile} from '../lib/profile';import {safeUrl} from '../lib/catalog';import {Link} from 'react-router-dom';
-export function About(){const {profile,error}=useProfile();return <section className="max-w-7xl mx-auto px-6 py-20"><p className="uppercase tracking-widest">The author</p><h1>Anubhav Raval</h1><div className="grid lg:grid-cols-2 gap-12 mt-8">{profile&&safeUrl(profile.photo)&&<img src={safeUrl(profile.photo)} alt="Anubhav Raval" style={{width:'100%',maxHeight:600,objectFit:'contain'}}/>}<div className="space-y-6"><p>{profile?.tagline}</p>{error&&<p role="alert">{error}</p>}<p style={{whiteSpace:'pre-wrap',lineHeight:1.9}}>{profile?.biography||(!error&&(!profile?'Loading author profile…':'The official author biography will appear here.'))}</p>{profile&&safeUrl(profile.goodreadsUrl)&&<p><a href={safeUrl(profile.goodreadsUrl)} target="_blank" rel="noopener noreferrer">Goodreads author profile ↗</a></p>}{profile?.email&&<p><a href={`mailto:${profile.email}`}>Contact the author</a></p>}<Link to="/books">Explore the books →</Link></div></div></section>;}
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Mail, BookOpen } from 'lucide-react';
+import { useProfile } from '../lib/profile';
+import { safeUrl, useCatalog } from '../lib/catalog';
+import { useStories } from '../lib/stories';
+
+export function About() {
+  const { profile, error } = useProfile();
+  const { books, loading: booksLoading } = useCatalog();
+  const { stories, loading: storiesLoading } = useStories();
+
+  const name = profile?.name?.trim() || 'Anubhav Raval';
+  const photo = profile ? safeUrl(profile.photo) : '';
+  const goodreads = profile ? safeUrl(profile.goodreadsUrl) : '';
+  const paragraphs = (profile?.biography || '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const published = books.filter((b) => b.status === 'published').length;
+
+  useEffect(() => {
+    document.title = `About | ${name}`;
+    return () => { document.title = 'Anubhav Raval | Author'; };
+  }, [name]);
+
+  const stats = [
+    { value: booksLoading ? '—' : books.length, label: 'Books' },
+    { value: booksLoading ? '—' : published, label: 'Published' },
+    { value: storiesLoading ? '—' : stories.length, label: 'Short stories' },
+  ];
+
+  return (
+    <section className="max-w-6xl mx-auto px-6 py-20">
+      <div className="about-eyebrow">
+        <span className="accent-line" />
+        <span>The author</span>
+      </div>
+      <h1 className="about-name">{name}</h1>
+
+      <div className="about-grid">
+        {/* Portrait */}
+        <div className="about-photo-wrap">
+          {photo ? (
+            <img src={photo} alt={name} className="about-photo" />
+          ) : (
+            <div className="about-photo about-photo--empty" aria-hidden="true" />
+          )}
+        </div>
+
+        {/* Story */}
+        <div className="about-content">
+          {profile?.tagline && <p className="about-lead">{profile.tagline}</p>}
+          {error && <p role="alert">{error}</p>}
+
+          {paragraphs.length > 0 ? (
+            <div className="about-bio">
+              {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+          ) : (
+            !error && <p className="about-bio">{!profile ? 'Loading author profile…' : 'The official author biography will appear here.'}</p>
+          )}
+
+          <dl className="about-stats">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {(goodreads || profile?.email) && (
+            <>
+              <p className="about-label">Find the author</p>
+              <div className="about-connect">
+                {goodreads && (
+                  <a className="connect-card" href={goodreads} target="_blank" rel="noopener noreferrer">
+                    {photo ? (
+                      <img src={photo} alt="" className="connect-card__avatar" />
+                    ) : (
+                      <span className="connect-card__icon"><BookOpen className="w-5 h-5" /></span>
+                    )}
+                    <span className="connect-card__text">
+                      <span className="connect-card__kicker">Goodreads</span>
+                      <span className="connect-card__title">Author profile</span>
+                    </span>
+                    <ArrowUpRight className="connect-card__arrow" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
+                {profile?.email && (
+                  <a className="connect-card" href={`mailto:${profile.email}`}>
+                    <span className="connect-card__icon"><Mail className="w-5 h-5" /></span>
+                    <span className="connect-card__text">
+                      <span className="connect-card__kicker">Email</span>
+                      <span className="connect-card__title">Contact the author</span>
+                    </span>
+                    <ArrowRight className="connect-card__arrow" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </>
+          )}
+
+          <div className="about-actions">
+            <Link to="/books" className="solid-button">
+              Explore the books <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link to="/stories" className="outline-button">
+              Read short stories
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

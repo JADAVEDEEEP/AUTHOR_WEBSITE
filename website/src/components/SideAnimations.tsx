@@ -4,7 +4,7 @@ export function SideAnimations() {
   return (
     <>
       {/* LEFT SIDE - Colorful Geometric Shapes */}
-      <div className="fixed left-0 top-0 bottom-0 w-32 pointer-events-none z-50 hidden lg:block">
+      <div className="fixed left-0 top-0 bottom-0 w-32 pointer-events-none z-0 hidden lg:block">
         {/* Floating Colored Circles */}
         {[...Array(4)].map((_, i) => (
           <motion.div
@@ -183,7 +183,7 @@ export function SideAnimations() {
       </div>
 
       {/* RIGHT SIDE - Colorful Geometric Shapes */}
-      <div className="fixed right-0 top-0 bottom-0 w-32 pointer-events-none z-50 hidden lg:block">
+      <div className="fixed right-0 top-0 bottom-0 w-32 pointer-events-none z-0 hidden lg:block">
         {/* Floating Colored Rectangles */}
         {[...Array(4)].map((_, i) => (
           <motion.div

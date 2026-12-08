@@ -191,7 +191,7 @@ export function Home() {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             {/* Book Cover - Panel Style */}
             <motion.div
-              className="relative panel-border overflow-hidden"
+              className="featured-cover relative panel-border overflow-hidden"
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.4 }}
             >
@@ -276,7 +276,7 @@ export function Home() {
             <RainbowDivider />
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="book-grid">
             {latestStories.map((story, index) => (
               <motion.div
                 key={story.id}
@@ -284,8 +284,9 @@ export function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.15 }}
+                className="h-full"
               >
-                <BookCard {...story} coverImage={cover(story)} tagline={labels[story.status]+" · "+story.tagline} />
+                <BookCard {...story} coverImage={cover(story)} status={labels[story.status]} tagline={story.tagline} />
               </motion.div>
             ))}
           </div>

@@ -16,7 +16,7 @@ export function Header() {
     { name: "Shop", path: "/shop" },
     { name: "Newsletter", path: "/newsletter" },
     { name: "Contact", path: "/contact" },
-  ].filter(x=>((import.meta as any).env.DEV && (import.meta as any).env.VITE_ENABLE_DEMO_PAGES === "true") || ["/","/about","/books"].includes(x.path));
+  ].filter(x=>((import.meta as any).env.DEV && (import.meta as any).env.VITE_ENABLE_DEMO_PAGES === "true") || ["/","/about","/books","/stories"].includes(x.path));
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-md" style={{

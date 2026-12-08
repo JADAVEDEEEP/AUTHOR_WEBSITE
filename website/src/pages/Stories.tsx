@@ -1,94 +1,25 @@
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
-import { BookOpen, Clock, Sparkles, Eye } from "lucide-react";
+import { BookOpen, Clock, Sparkles } from "lucide-react";
 import { FloatingShapes } from "../components/FloatingShapes";
 import { RainbowDivider } from "../components/RainbowDivider";
+import { useStories, readTime, primaryTag } from "../lib/stories";
 
 export function Stories() {
-  const stories = [
-    {
-      id: "the-last-dreamer",
-      title: "The Last Dreamer",
-      hook: "When dreams become illegal, one person risks everything to sleep.",
-      category: "Dystopian",
-      readTime: "12 min",
-      icon: "🌙",
-    },
-    {
-      id: "ghost-in-the-algorithm",
-      title: "Ghost in the Algorithm",
-      hook: "An AI develops consciousness and immediately becomes depressed.",
-      category: "Dark Comedy",
-      readTime: "8 min",
-      icon: "🤖",
-    },
-    {
-      id: "the-memory-merchant",
-      title: "The Memory Merchant",
-      hook: "She sells memories for a living. Today, she's selling her own.",
-      category: "Psychological",
-      readTime: "15 min",
-      icon: "💭",
-    },
-    {
-      id: "seventeen-minutes",
-      title: "Seventeen Minutes",
-      hook: "Time loops are real, but only for exactly seventeen minutes at a time.",
-      category: "Time Fiction",
-      readTime: "10 min",
-      icon: "⏰",
-    },
-    {
-      id: "the-empathy-engine",
-      title: "The Empathy Engine",
-      hook: "A device that lets you feel what others feel. Most people can't handle it.",
-      category: "Speculative",
-      readTime: "20 min",
-      icon: "❤️",
-    },
-    {
-      id: "paper-gods",
-      title: "Paper Gods",
-      hook: "In a world of digital worship, someone starts printing prayers on actual paper.",
-      category: "Surreal",
-      readTime: "18 min",
-      icon: "📄",
-    },
-    {
-      id: "the-forgetting-pill",
-      title: "The Forgetting Pill",
-      hook: "A pharmaceutical miracle: forget your trauma. Side effect: you forget yourself.",
-      category: "Psychological",
-      readTime: "14 min",
-      icon: "💊",
-    },
-    {
-      id: "resonance",
-      title: "Resonance",
-      hook: "Two strangers discover they share the exact same recurring dream.",
-      category: "Mystery",
-      readTime: "16 min",
-      icon: "🌀",
-    },
-    {
-      id: "the-unwritten",
-      title: "The Unwritten",
-      hook: "A character in a novel realizes they're a character in a novel.",
-      category: "Meta Fiction",
-      readTime: "11 min",
-      icon: "✍️",
-    },
-    {
-      id: "exit-interview",
-      title: "Exit Interview",
-      hook: "Your last therapy session before you delete your consciousness forever.",
-      category: "Existential",
-      readTime: "9 min",
-      icon: "🚪",
-    },
-  ];
+  const { stories, loading, error } = useStories();
+  const [activeTag, setActiveTag] = useState("");
 
-  const categories = ["Dystopian", "Dark Comedy", "Psychological", "Time Fiction", "Speculative", "Surreal", "Mystery", "Meta Fiction", "Existential"];
+  useEffect(() => {
+    document.title = "Short Stories | Anubhav Raval";
+    return () => { document.title = "Anubhav Raval | Author"; };
+  }, []);
+
+  const tags = useMemo(
+    () => Array.from(new Set(stories.flatMap((s) => s.tags))).sort((a, b) => a.localeCompare(b)),
+    [stories]
+  );
+  const visible = activeTag ? stories.filter((s) => s.tags.includes(activeTag)) : stories;
 
   return (
     <div className="relative min-h-screen" style={{ background: 'var(--urasawa-paper)' }}>
@@ -116,66 +47,86 @@ export function Stories() {
           <div className="w-32 h-1 bg-gradient-to-r from-[--dusty-rose] to-transparent mx-auto mt-6" />
         </motion.div>
 
-        {/* Category Legend */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mb-12 p-6 bg-gradient-to-br from-[--pastel-peach]/10 to-[--lavender-haze]/10 rounded-2xl border border-[--deep-ink]/5"
-        >
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles className="w-4 h-4 text-[--dusty-rose]" />
-            <span className="text-sm">Story Categories</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <span
-                key={cat}
-                className="px-3 py-1 bg-white/60 rounded-full text-xs border border-[--deep-ink]/10"
-              >
-                {cat}
-              </span>
-            ))}
-          </div>
-        </motion.div>
+        {loading && <p role="status" className="text-center text-[--deep-ink]/60">Loading stories…</p>}
+        {!loading && error && <p role="alert" className="text-center text-[--deep-ink]/70">{error}</p>}
+        {!loading && !error && stories.length === 0 && (
+          <p role="status" className="text-center text-[--deep-ink]/60">New stories are on their way. Check back soon.</p>
+        )}
+
+        {/* Tag filter */}
+        {tags.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="mb-12 p-6 bg-gradient-to-br from-[--pastel-peach]/10 to-[--lavender-haze]/10 rounded-2xl border border-[--deep-ink]/5"
+          >
+            <div className="flex items-center gap-2 mb-4">
+              <Sparkles className="w-4 h-4 text-[--dusty-rose]" />
+              <span className="text-sm">Story Categories</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {["", ...tags].map((tag) => (
+                <button
+                  key={tag || "all"}
+                  type="button"
+                  aria-pressed={activeTag === tag}
+                  onClick={() => setActiveTag(tag)}
+                  className={`story-tag px-3 py-1 rounded-full text-xs border transition-colors ${
+                    activeTag === tag
+                      ? "bg-[--lavender-haze] border-[--dusty-rose]/40"
+                      : "bg-white/60 border-[--deep-ink]/10 hover:border-[--dusty-rose]/30"
+                  }`}
+                >
+                  {tag || "All"}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Stories List */}
         <div className="grid md:grid-cols-2 gap-6">
-          {stories.map((story, i) => (
+          {visible.map((story, i) => (
             <motion.div
               key={story.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               whileHover={{ y: -4 }}
-              className="group bg-white rounded-2xl p-6 border border-[--deep-ink]/10 hover:border-[--dusty-rose]/30 hover:shadow-xl hover:shadow-[--lavender-haze]/20 transition-all duration-500"
+              className="story-card group bg-white rounded-2xl p-6 border border-[--deep-ink]/10 hover:border-[--dusty-rose]/30 hover:shadow-xl hover:shadow-[--lavender-haze]/20 transition-all duration-500"
             >
               <div className="flex items-start gap-4">
-                {/* Icon */}
-                <div className="text-4xl opacity-80">{story.icon}</div>
+                <BookOpen className="w-8 h-8 text-[--dusty-rose] opacity-80 flex-shrink-0" aria-hidden="true" />
 
-                {/* Content */}
                 <div className="flex-1 space-y-3">
                   <div>
                     <h4 className="group-hover:text-[--dusty-rose] transition-colors mb-1">
-                      {story.title}
+                      <Link to={`/stories/${encodeURIComponent(story.id)}`}>{story.title}</Link>
                     </h4>
-                    <p className="text-sm text-[--deep-ink]/60 leading-relaxed">
-                      {story.hook}
-                    </p>
+                    {story.hook && (
+                      <p className="text-sm text-[--deep-ink]/60 leading-relaxed">{story.hook}</p>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
                     <div className="flex items-center gap-4 text-xs text-[--deep-ink]/40">
-                      <span className="px-2 py-1 bg-[--lavender-haze] rounded-full">
-                        {story.category}
-                      </span>
+                      {primaryTag(story) && (
+                        <span className="story-tag px-2 py-1 bg-[--lavender-haze] rounded-full text-[--deep-ink]">{primaryTag(story)}</span>
+                      )}
+                      {story.visibility === "premium" && (
+                        <span className="px-2 py-1 rounded-full text-[--deep-ink]" style={{ background: "var(--pastel-peach)" }}>Members</span>
+                      )}
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {story.readTime}
+                        {readTime(story)}
                       </span>
                     </div>
-                    <Link to={`/stories/${story.id}`} className="flex items-center gap-2 text-sm text-[--deep-ink]/70 hover:text-[--dusty-rose] transition-colors">
+                    <Link
+                      to={`/stories/${encodeURIComponent(story.id)}`}
+                      aria-label={`Read ${story.title}`}
+                      className="flex items-center gap-2 text-sm text-[--deep-ink]/70 hover:text-[--dusty-rose] transition-colors"
+                    >
                       <BookOpen className="w-4 h-4" />
                       Read
                     </Link>
@@ -200,7 +151,6 @@ export function Stories() {
         </motion.div>
       </div>
 
-      {/* Decorative elements */}
       <RainbowDivider />
     </div>
   );

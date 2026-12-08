@@ -419,8 +419,8 @@
   }
 
   body {
-    background-color: --urasawa-paper;
-    color: --urasawa-black;
+    background-color: var(--urasawa-paper);
+    color: var(--urasawa-black);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--urasawa-paper);
@@ -1867,43 +1867,43 @@
   }
 
   .border-\[--deep-ink\]\/5 {
-    border-color: color-mix(in oklab, --deep-ink 5%, transparent);
+    border-color: color-mix(in oklab, var(--deep-ink) 5%, transparent);
   }
 
   .border-\[--deep-ink\]\/10 {
-    border-color: color-mix(in oklab, --deep-ink 10%, transparent);
+    border-color: color-mix(in oklab, var(--deep-ink) 10%, transparent);
   }
 
   .border-\[--deep-ink\]\/20 {
-    border-color: color-mix(in oklab, --deep-ink 20%, transparent);
+    border-color: color-mix(in oklab, var(--deep-ink) 20%, transparent);
   }
 
   .border-\[--urasawa-black\] {
-    border-color: --urasawa-black;
+    border-color: var(--urasawa-black);
   }
 
   .border-\[--urasawa-coral\] {
-    border-color: --urasawa-coral;
+    border-color: var(--urasawa-coral);
   }
 
   .border-\[--urasawa-gray-light\] {
-    border-color: --urasawa-gray-light;
+    border-color: var(--urasawa-gray-light);
   }
 
   .border-\[--urasawa-purple\] {
-    border-color: --urasawa-purple;
+    border-color: var(--urasawa-purple);
   }
 
   .border-\[--urasawa-red\] {
-    border-color: --urasawa-red;
+    border-color: var(--urasawa-red);
   }
 
   .border-\[--urasawa-sage\] {
-    border-color: --urasawa-sage;
+    border-color: var(--urasawa-sage);
   }
 
   .border-\[--urasawa-teal\] {
-    border-color: --urasawa-teal;
+    border-color: var(--urasawa-teal);
   }
 
   .border-transparent {
@@ -1915,7 +1915,7 @@
   }
 
   .border-t-\[--urasawa-red\] {
-    border-top-color: --urasawa-red;
+    border-top-color: var(--urasawa-red);
   }
 
   .border-r-transparent {
@@ -1923,43 +1923,43 @@
   }
 
   .bg-\[--deep-ink\] {
-    background-color: --deep-ink;
+    background-color: var(--deep-ink);
   }
 
   .bg-\[--deep-ink\]\/40 {
-    background-color: color-mix(in oklab, --deep-ink 40%, transparent);
+    background-color: color-mix(in oklab, var(--deep-ink) 40%, transparent);
   }
 
   .bg-\[--dusty-rose\] {
-    background-color: --dusty-rose;
+    background-color: var(--dusty-rose);
   }
 
   .bg-\[--lavender-haze\] {
-    background-color: --lavender-haze;
+    background-color: var(--lavender-haze);
   }
 
   .bg-\[--lavender-haze\]\/20 {
-    background-color: color-mix(in oklab, --lavender-haze 20%, transparent);
+    background-color: color-mix(in oklab, var(--lavender-haze) 20%, transparent);
   }
 
   .bg-\[--mint-cream\] {
-    background-color: --mint-cream;
+    background-color: var(--mint-cream);
   }
 
   .bg-\[--urasawa-black\] {
-    background-color: --urasawa-black;
+    background-color: var(--urasawa-black);
   }
 
   .bg-\[--urasawa-gray-light\] {
-    background-color: --urasawa-gray-light;
+    background-color: var(--urasawa-gray-light);
   }
 
   .bg-\[--urasawa-red\] {
-    background-color: --urasawa-red;
+    background-color: var(--urasawa-red);
   }
 
   .bg-\[--urasawa-white\] {
-    background-color: --urasawa-white;
+    background-color: var(--urasawa-white);
   }
 
   .bg-white {
@@ -2017,57 +2017,57 @@
   }
 
   .from-\[--dusty-rose\] {
-    --tw-gradient-from: --dusty-rose;
+    --tw-gradient-from: var(--dusty-rose);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--mint-cream\]\/10 {
-    --tw-gradient-from: color-mix(in oklab, --mint-cream 10%, transparent);
+    --tw-gradient-from: color-mix(in oklab, var(--mint-cream) 10%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--mint-cream\]\/20 {
-    --tw-gradient-from: color-mix(in oklab, --mint-cream 20%, transparent);
+    --tw-gradient-from: color-mix(in oklab, var(--mint-cream) 20%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--mint-cream\]\/30 {
-    --tw-gradient-from: color-mix(in oklab, --mint-cream 30%, transparent);
+    --tw-gradient-from: color-mix(in oklab, var(--mint-cream) 30%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--pastel-peach\] {
-    --tw-gradient-from: --pastel-peach;
+    --tw-gradient-from: var(--pastel-peach);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--pastel-peach\]\/10 {
-    --tw-gradient-from: color-mix(in oklab, --pastel-peach 10%, transparent);
+    --tw-gradient-from: color-mix(in oklab, var(--pastel-peach) 10%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--pastel-peach\]\/20 {
-    --tw-gradient-from: color-mix(in oklab, --pastel-peach 20%, transparent);
+    --tw-gradient-from: color-mix(in oklab, var(--pastel-peach) 20%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--urasawa-coral\] {
-    --tw-gradient-from: --urasawa-coral;
+    --tw-gradient-from: var(--urasawa-coral);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--urasawa-lavender\] {
-    --tw-gradient-from: --urasawa-lavender;
+    --tw-gradient-from: var(--urasawa-lavender);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--urasawa-purple\] {
-    --tw-gradient-from: --urasawa-purple;
+    --tw-gradient-from: var(--urasawa-purple);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .from-\[--urasawa-teal\] {
-    --tw-gradient-from: --urasawa-teal;
+    --tw-gradient-from: var(--urasawa-teal);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
@@ -2077,71 +2077,71 @@
   }
 
   .via-\[--urasawa-coral\] {
-    --tw-gradient-via: --urasawa-coral;
+    --tw-gradient-via: var(--urasawa-coral);
     --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-via-stops);
   }
 
   .via-\[--urasawa-gray-light\] {
-    --tw-gradient-via: --urasawa-gray-light;
+    --tw-gradient-via: var(--urasawa-gray-light);
     --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-via-stops);
   }
 
   .via-\[--urasawa-lavender\] {
-    --tw-gradient-via: --urasawa-lavender;
+    --tw-gradient-via: var(--urasawa-lavender);
     --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-via-stops);
   }
 
   .via-\[--urasawa-purple\] {
-    --tw-gradient-via: --urasawa-purple;
+    --tw-gradient-via: var(--urasawa-purple);
     --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-via-stops);
   }
 
   .to-\[--dusty-rose\] {
-    --tw-gradient-to: --dusty-rose;
+    --tw-gradient-to: var(--dusty-rose);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--dusty-rose\]\/30 {
-    --tw-gradient-to: color-mix(in oklab, --dusty-rose 30%, transparent);
+    --tw-gradient-to: color-mix(in oklab, var(--dusty-rose) 30%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--lavender-haze\] {
-    --tw-gradient-to: --lavender-haze;
+    --tw-gradient-to: var(--lavender-haze);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--lavender-haze\]\/10 {
-    --tw-gradient-to: color-mix(in oklab, --lavender-haze 10%, transparent);
+    --tw-gradient-to: color-mix(in oklab, var(--lavender-haze) 10%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--lavender-haze\]\/20 {
-    --tw-gradient-to: color-mix(in oklab, --lavender-haze 20%, transparent);
+    --tw-gradient-to: color-mix(in oklab, var(--lavender-haze) 20%, transparent);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--urasawa-coral\] {
-    --tw-gradient-to: --urasawa-coral;
+    --tw-gradient-to: var(--urasawa-coral);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--urasawa-mint\] {
-    --tw-gradient-to: --urasawa-mint;
+    --tw-gradient-to: var(--urasawa-mint);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--urasawa-pink\] {
-    --tw-gradient-to: --urasawa-pink;
+    --tw-gradient-to: var(--urasawa-pink);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
   .to-\[--urasawa-purple\] {
-    --tw-gradient-to: --urasawa-purple;
+    --tw-gradient-to: var(--urasawa-purple);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
 
@@ -2151,7 +2151,7 @@
   }
 
   .fill-\[--dusty-rose\] {
-    fill: --dusty-rose;
+    fill: var(--dusty-rose);
   }
 
   .object-cover {
@@ -2405,55 +2405,55 @@
   }
 
   .text-\[--deep-ink\] {
-    color: --deep-ink;
+    color: var(--deep-ink);
   }
 
   .text-\[--deep-ink\]\/40 {
-    color: color-mix(in oklab, --deep-ink 40%, transparent);
+    color: color-mix(in oklab, var(--deep-ink) 40%, transparent);
   }
 
   .text-\[--deep-ink\]\/60 {
-    color: color-mix(in oklab, --deep-ink 60%, transparent);
+    color: color-mix(in oklab, var(--deep-ink) 60%, transparent);
   }
 
   .text-\[--deep-ink\]\/70 {
-    color: color-mix(in oklab, --deep-ink 70%, transparent);
+    color: color-mix(in oklab, var(--deep-ink) 70%, transparent);
   }
 
   .text-\[--dusty-rose\] {
-    color: --dusty-rose;
+    color: var(--dusty-rose);
   }
 
   .text-\[--urasawa-black\] {
-    color: --urasawa-black;
+    color: var(--urasawa-black);
   }
 
   .text-\[--urasawa-blue\] {
-    color: --urasawa-blue;
+    color: var(--urasawa-blue);
   }
 
   .text-\[--urasawa-coral\] {
-    color: --urasawa-coral;
+    color: var(--urasawa-coral);
   }
 
   .text-\[--urasawa-gray-dark\] {
-    color: --urasawa-gray-dark;
+    color: var(--urasawa-gray-dark);
   }
 
   .text-\[--urasawa-gray\] {
-    color: --urasawa-gray;
+    color: var(--urasawa-gray);
   }
 
   .text-\[--urasawa-ink\] {
-    color: --urasawa-ink;
+    color: var(--urasawa-ink);
   }
 
   .text-\[--urasawa-purple\] {
-    color: --urasawa-purple;
+    color: var(--urasawa-purple);
   }
 
   .text-\[--urasawa-teal\] {
-    color: --urasawa-teal;
+    color: var(--urasawa-teal);
   }
 
   .text-white {
@@ -2534,13 +2534,13 @@
 
   .shadow-\[--lavender-haze\]\/20 {
     --tw-shadow-alpha: 20%;
-    --tw-shadow: --lavender-haze;
+    --tw-shadow: var(--lavender-haze);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
   .shadow-\[--lavender-haze\]\/30 {
     --tw-shadow-alpha: 30%;
-    --tw-shadow: --lavender-haze;
+    --tw-shadow: var(--lavender-haze);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
@@ -2575,7 +2575,7 @@
   }
 
   .ring-\[--dusty-rose\] {
-    --tw-ring-color: --dusty-rose;
+    --tw-ring-color: var(--dusty-rose);
   }
 
   .outline {
@@ -2632,7 +2632,7 @@
   }
 
   .transition {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to), opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
@@ -2644,7 +2644,7 @@
   }
 
   .transition-colors {
-    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
@@ -2730,13 +2730,13 @@
 
   @media (hover: hover) {
     .group-hover\:text-\[--dusty-rose\]:is(:where(.group):hover *) {
-      color: --dusty-rose;
+      color: var(--dusty-rose);
     }
   }
 
   @media (hover: hover) {
     .group-hover\:text-\[--urasawa-teal\]:is(:where(.group):hover *) {
-      color: --urasawa-teal;
+      color: var(--urasawa-teal);
     }
   }
 
@@ -2803,61 +2803,61 @@
 
   @media (hover: hover) {
     .hover\:border-\[--dusty-rose\]\/30:hover {
-      border-color: color-mix(in oklab, --dusty-rose 30%, transparent);
+      border-color: color-mix(in oklab, var(--dusty-rose) 30%, transparent);
     }
   }
 
   @media (hover: hover) {
     .hover\:border-\[--urasawa-black\]:hover {
-      border-color: --urasawa-black;
+      border-color: var(--urasawa-black);
     }
   }
 
   @media (hover: hover) {
     .hover\:border-\[--urasawa-coral\]:hover {
-      border-color: --urasawa-coral;
+      border-color: var(--urasawa-coral);
     }
   }
 
   @media (hover: hover) {
     .hover\:border-\[--urasawa-red\]:hover {
-      border-color: --urasawa-red;
+      border-color: var(--urasawa-red);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--dusty-rose\]:hover {
-      background-color: --dusty-rose;
+      background-color: var(--dusty-rose);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--lavender-haze\]:hover {
-      background-color: --lavender-haze;
+      background-color: var(--lavender-haze);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--urasawa-black\]:hover {
-      background-color: --urasawa-black;
+      background-color: var(--urasawa-black);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--urasawa-cream\]:hover {
-      background-color: --urasawa-cream;
+      background-color: var(--urasawa-cream);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--urasawa-lavender\]:hover {
-      background-color: --urasawa-lavender;
+      background-color: var(--urasawa-lavender);
     }
   }
 
   @media (hover: hover) {
     .hover\:bg-\[--urasawa-red\]:hover {
-      background-color: --urasawa-red;
+      background-color: var(--urasawa-red);
     }
   }
 
@@ -2869,25 +2869,25 @@
 
   @media (hover: hover) {
     .hover\:text-\[--dusty-rose\]:hover {
-      color: --dusty-rose;
+      color: var(--dusty-rose);
     }
   }
 
   @media (hover: hover) {
     .hover\:text-\[--urasawa-black\]:hover {
-      color: --urasawa-black;
+      color: var(--urasawa-black);
     }
   }
 
   @media (hover: hover) {
     .hover\:text-\[--urasawa-purple\]:hover {
-      color: --urasawa-purple;
+      color: var(--urasawa-purple);
     }
   }
 
   @media (hover: hover) {
     .hover\:text-\[--urasawa-teal\]:hover {
-      color: --urasawa-teal;
+      color: var(--urasawa-teal);
     }
   }
 
@@ -2912,7 +2912,7 @@
   @media (hover: hover) {
     .hover\:shadow-\[--lavender-haze\]\/20:hover {
       --tw-shadow-alpha: 20%;
-      --tw-shadow: --lavender-haze;
+      --tw-shadow: var(--lavender-haze);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
     }
   }
@@ -2937,7 +2937,7 @@
   }
 
   .focus\:ring-\[--dusty-rose\]:focus {
-    --tw-ring-color: --dusty-rose;
+    --tw-ring-color: var(--dusty-rose);
   }
 
   .focus\:outline-none:focus {

@@ -28,8 +28,8 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/books" element={<Books />} />
             <Route path="/books/:id" element={<BookDetail />} />
-            <Route path="/stories" element={demo ? <Stories/> : <Navigate to="/about" replace/>} />
-            <Route path="/stories/:id" element={demo ? <StoryDetail/> : <Navigate to="/about" replace/>} />
+            <Route path="/stories" element={<Stories/>} />
+            <Route path="/stories/:id" element={<StoryDetail/>} />
             <Route path="/membership" element={demo ? <Membership/> : <Navigate to="/about" replace/>} />
             <Route path="/shop" element={demo ? <Shop/> : <Navigate to="/about" replace/>} />
             <Route path="/newsletter" element={demo ? <Newsletter/> : <Navigate to="/about" replace/>} />

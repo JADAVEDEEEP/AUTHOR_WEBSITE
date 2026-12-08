@@ -353,34 +353,47 @@ app.delete("/make-server-496a46c9/admin/books/:id", async (c) => {
 // ============================================
 
 /**
+ * Resolve what story content the caller may see.
+ * Anonymous callers (anon key) get public, published stories only.
+ */
+async function getStoryAccess(authHeader: string | undefined) {
+  const auth = await requireAuth(authHeader ?? null);
+  if (!auth.authorized || !auth.user) {
+    return { isAdmin: false, hasMembership: false };
+  }
+  const admin = await requireAdmin(authHeader ?? null);
+  if (admin.authorized) {
+    return { isAdmin: true, hasMembership: true };
+  }
+  const userData = await kv.get(`user:${auth.user.id}`);
+  const hasMembership = !!(userData?.membershipActive &&
+    isMembershipActive(userData?.membershipExpiry));
+  return { isAdmin: false, hasMembership };
+}
+
+/**
  * Get all stories (with visibility filtering)
  * GET /make-server-496a46c9/stories
  */
 app.get("/make-server-496a46c9/stories", async (c) => {
   try {
     const authHeader = c.req.header("Authorization");
-    const auth = await requireAuth(authHeader);
+    const access = await getStoryAccess(authHeader);
 
-    const allStories = await kv.getByPrefix("story:");
-    
-    // Filter stories based on user membership
-    let stories = allStories || [];
-    
-    if (!auth.authorized || !auth.user) {
-      // Not logged in - only show public stories
-      stories = stories.filter((s: any) => s.visibility === "public");
-    } else {
-      // Logged in - check membership for premium stories
-      const userData = await kv.get(`user:${auth.user.id}`);
-      const hasMembership = userData?.membershipActive && 
-                           isMembershipActive(userData?.membershipExpiry);
-      
-      if (!hasMembership) {
-        // No active membership - only show public stories
-        stories = stories.filter((s: any) => s.visibility === "public");
+    let stories = (await kv.getByPrefix("story:")) || [];
+
+    if (!access.isAdmin) {
+      // Drafts are only visible to admins
+      stories = stories.filter((s: any) => s && s.published !== false);
+      // Premium stories need an active membership
+      if (!access.hasMembership) {
+        stories = stories.filter((s: any) => s.visibility !== "premium");
       }
-      // If has membership, show all stories
     }
+
+    stories.sort((a: any, b: any) =>
+      String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+    );
 
     return c.json({ stories });
   } catch (err) {
@@ -397,27 +410,16 @@ app.get("/make-server-496a46c9/stories/:id", async (c) => {
   try {
     const id = c.req.param("id");
     const story = await kv.get(`story:${id}`);
+    const authHeader = c.req.header("Authorization");
+    const access = await getStoryAccess(authHeader);
 
-    if (!story) {
+    if (!story || (story.published === false && !access.isAdmin)) {
       return c.json({ error: "Story not found" }, 404);
     }
 
     // Check if user has access to premium content
-    if (story.visibility === "premium") {
-      const authHeader = c.req.header("Authorization");
-      const auth = await requireAuth(authHeader);
-
-      if (!auth.authorized || !auth.user) {
-        return c.json({ error: "Membership required to access this story" }, 403);
-      }
-
-      const userData = await kv.get(`user:${auth.user.id}`);
-      const hasMembership = userData?.membershipActive && 
-                           isMembershipActive(userData?.membershipExpiry);
-
-      if (!hasMembership) {
-        return c.json({ error: "Active membership required" }, 403);
-      }
+    if (story.visibility === "premium" && !access.isAdmin && !access.hasMembership) {
+      return c.json({ error: "Active membership required" }, 403);
     }
 
     return c.json({ story });
