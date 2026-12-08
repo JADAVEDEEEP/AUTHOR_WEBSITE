@@ -1,0 +1,684 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Urasawa Dark Palette - Psychological Thriller Aesthetic */
+    --urasawa-white: #FDFCFA;
+    --urasawa-paper: #E8E3DA;
+    --urasawa-cream: #D4CFC4;
+    
+    /* Noir Base Colors - Dark & Mysterious */
+    --urasawa-noir-black: #0A0A08;
+    --urasawa-noir-charcoal: #1A1814;
+    --urasawa-noir-gray: #2D2A24;
+    --urasawa-noir-slate: #3D3933;
+    --urasawa-noir-smoke: #4A453E;
+    
+    /* Text Colors - Deep & Serious */
+    --urasawa-gray-light: #8A857D;
+    --urasawa-gray: #6B6660;
+    --urasawa-gray-dark: #4A453E;
+    --urasawa-ink: #2D2A24;
+    --urasawa-black: #0A0A08;
+    
+    /* Psychological Accent Colors - Muted but Intense */
+    --urasawa-blood-red: #8B2E2E;
+    --urasawa-deep-purple: #4A3A5C;
+    --urasawa-noir-blue: #2C3E50;
+    --urasawa-forest-green: #3A4D3A;
+    --urasawa-burnt-orange: #8B5A3C;
+    --urasawa-steel-teal: #3A4F4F;
+    
+    /* Mystery Accent Colors - Subtle but Powerful */
+    --urasawa-mystery-purple: #6B4FA0;
+    --urasawa-mystery-red: #A03A3A;
+    --urasawa-mystery-blue: #3A5F7D;
+    --urasawa-mystery-green: #4A6B4A;
+    --urasawa-mystery-gold: #8B7355;
+    
+    /* Tension Colors - For Dramatic Moments */
+    --urasawa-tension-red: #C41E3A;
+    --urasawa-tension-purple: #7A4FA0;
+    --urasawa-tension-blue: #2E5C8A;
+    --urasawa-tension-yellow: #B8932F;
+    
+    /* Shadow & Depth */
+    --urasawa-shadow-light: rgba(10, 10, 8, 0.1);
+    --urasawa-shadow-medium: rgba(10, 10, 8, 0.3);
+    --urasawa-shadow-heavy: rgba(10, 10, 8, 0.6);
+    --urasawa-shadow-noir: rgba(10, 10, 8, 0.8);
+    
+    /* Gradient Combinations - Dark & Atmospheric */
+    --urasawa-gradient-noir: linear-gradient(135deg, #0A0A08 0%, #1A1814 50%, #2D2A24 100%);
+    --urasawa-gradient-mystery: linear-gradient(135deg, #4A3A5C 0%, #2C3E50 50%, #3A4F4F 100%);
+    --urasawa-gradient-tension: linear-gradient(135deg, #8B2E2E 0%, #6B4FA0 50%, #2E5C8A 100%);
+    --urasawa-gradient-psychological: linear-gradient(135deg, #2D2A24 0%, #3D3933 50%, #4A453E 100%);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-[--urasawa-paper] text-[--urasawa-black] antialiased;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    position: relative;
+    background-color: var(--urasawa-paper);
+  }
+
+  /* Manga Panel Effect */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.02) 50%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Typography - Clean & Readable like Manga Text */
+  h1 {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #0A0A08;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #0A0A08;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: #2B2B28;
+    margin-bottom: 1rem;
+  }
+
+  h4 {
+    font-family: "Inter", sans-serif;
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.4;
+    color: #2B2B28;
+    margin-bottom: 0.75rem;
+  }
+
+  p {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #2B2B28;
+    margin-bottom: 1rem;
+  }
+
+  .quote {
+    font-family: "Inter", sans-serif;
+    font-style: italic;
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    line-height: 1.8;
+    color: #6B6B66;
+    border-left: 4px solid #0A0A08;
+    padding-left: 1.5rem;
+  }
+
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2.5rem;
+      line-height: 1.1;
+    }
+    
+    h2 {
+      font-size: 2rem;
+    }
+    
+    p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+  }
+
+  /* Manga Panel Border Effect */
+  .panel-border {
+    position: relative;
+    border: 3px solid #0A0A08;
+    box-shadow: 
+      inset 0 0 0 1px #FFFFFF,
+      6px 6px 0 0 rgba(10, 10, 8, 0.1);
+  }
+
+  /* Speed Lines - Classic Manga Effect */
+  @keyframes speed-lines {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .speed-lines {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .speed-lines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 0, 0, 0.05) 3px,
+      rgba(0, 0, 0, 0.05) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* Dramatic Shadow - Noir Lighting */
+  .noir-shadow {
+    position: relative;
+  }
+
+  .noir-shadow::after {
+    content: "";
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 20px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(10, 10, 8, 0.3) 0%,
+      transparent 70%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  /* Cinematic Black Bar */
+  .cinematic-bar {
+    position: relative;
+  }
+
+  .cinematic-bar::before,
+  .cinematic-bar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(10, 10, 8, 0.9), transparent);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .cinematic-bar::before {
+    top: 0;
+  }
+
+  .cinematic-bar::after {
+    bottom: 0;
+    background: linear-gradient(to top, rgba(10, 10, 8, 0.9), transparent);
+  }
+
+  /* Tension Lines - Psychological Effect */
+  @keyframes tension-pulse {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scaleY(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scaleY(1.05);
+    }
+  }
+
+  .tension-lines {
+    position: relative;
+  }
+
+  .tension-lines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 8px,
+      rgba(196, 30, 58, 0.03) 8px,
+      rgba(196, 30, 58, 0.03) 9px
+    );
+    animation: tension-pulse 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* Stark Divider - Clean Cut */
+  .stark-divider {
+    width: 100%;
+    height: 3px;
+    background: #0A0A08;
+    position: relative;
+  }
+
+  .stark-divider::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #FFFFFF;
+  }
+
+  /* Focus Panel - Character Emphasis */
+  .focus-panel {
+    position: relative;
+    background: radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 1) 0%,
+      rgba(245, 245, 240, 0.9) 50%,
+      rgba(224, 224, 220, 0.8) 100%
+    );
+  }
+
+  /* Halftone Effect - Manga Printing */
+  @keyframes halftone-rotate {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .halftone {
+    position: relative;
+  }
+
+  .halftone::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1px, transparent 1px);
+    background-size: 8px 8px;
+    opacity: 0.1;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* Psychological Emphasis Border */
+  .emphasis-border {
+    position: relative;
+    border: 2px solid #0A0A08;
+  }
+
+  .emphasis-border::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border: 2px solid #C41E3A;
+    pointer-events: none;
+  }
+
+  /* Clean Card - Minimalist Manga Style */
+  .manga-card {
+    background: #FFFFFF;
+    border: 2px solid #0A0A08;
+    box-shadow: 
+      4px 4px 0 0 rgba(10, 10, 8, 0.1),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .manga-card:hover {
+    box-shadow: 
+      8px 8px 0 0 rgba(10, 10, 8, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 0 30px rgba(155, 127, 211, 0.3);
+    transform: translate(-3px, -3px);
+    border-color: #9B7FD3;
+  }
+
+  .manga-card:active {
+    transform: translate(-1px, -1px);
+    box-shadow: 
+      4px 4px 0 0 rgba(10, 10, 8, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  /* Dramatic Spotlight */
+  .spotlight {
+    position: relative;
+  }
+
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle at center,
+      transparent 30%,
+      rgba(10, 10, 8, 0.7) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Clean Button - Urasawa Style */
+  .urasawa-btn {
+    background: #0A0A08;
+    color: #FFFFFF;
+    border: 2px solid #0A0A08;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1rem 2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .urasawa-btn:hover {
+    background: #FFFFFF;
+    color: #0A0A08;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(10, 10, 8, 0.2);
+  }
+
+  .urasawa-btn:active {
+    transform: translateY(-1px) scale(0.98);
+    box-shadow: 0 5px 15px rgba(10, 10, 8, 0.2);
+  }
+
+  .urasawa-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .urasawa-btn:hover::before {
+    left: 100%;
+  }
+
+  /* Enhanced Hover Effects for Cards */
+  .manga-card {
+    background: #FFFFFF;
+    border: 2px solid #0A0A08;
+    box-shadow: 
+      4px 4px 0 0 rgba(10, 10, 8, 0.1),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .manga-card:hover {
+    box-shadow: 
+      8px 8px 0 0 rgba(10, 10, 8, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 0 30px rgba(155, 127, 211, 0.3);
+    transform: translate(-3px, -3px);
+    border-color: #9B7FD3;
+  }
+
+  .manga-card:active {
+    transform: translate(-1px, -1px);
+    box-shadow: 
+      4px 4px 0 0 rgba(10, 10, 8, 0.15),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  }
+
+  /* Colorful Link Hover Effects */
+  a {
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  a:hover {
+    transform: translateY(-2px);
+  }
+
+  a::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(to right, #9B7FD3, #5AC9BE, #FF8B7A);
+    transition: width 0.3s ease;
+  }
+
+  a:hover::after {
+    width: 100%;
+  }
+
+  /* Button Hover Glow Effect */
+  button {
+    position: relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  button:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Colorful Focus Ring */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #9B7FD3;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px rgba(155, 127, 211, 0.2);
+  }
+
+  /* Image Hover Effects */
+  img {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  img:hover {
+    transform: scale(1.03);
+    filter: brightness(1.05) contrast(1.05);
+  }
+
+  /* Panel Border Hover Enhancement */
+  .panel-border:hover {
+    box-shadow: 
+      inset 0 0 0 1px #FFFFFF,
+      8px 8px 0 0 rgba(10, 10, 8, 0.15),
+      0 0 40px rgba(90, 201, 190, 0.4);
+    transform: translate(-2px, -2px);
+  }
+
+  /* Input Field Hover & Focus */
+  input, textarea {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 2px solid #E8E4DF;
+  }
+
+  input:hover, textarea:hover {
+    border-color: #9B7FD3;
+    box-shadow: 0 0 0 3px rgba(155, 127, 211, 0.1);
+  }
+
+  input:focus, textarea:focus {
+    border-color: #5AC9BE;
+    box-shadow: 0 0 0 3px rgba(90, 201, 190, 0.2);
+    transform: translateY(-1px);
+  }
+
+  /* Icon Hover Animation */
+  svg {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  button:hover svg,
+  a:hover svg {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  /* Colorful Shadow on Hover */
+  .hover-shadow-purple:hover {
+    box-shadow: 0 10px 40px rgba(155, 127, 211, 0.4);
+  }
+
+  .hover-shadow-teal:hover {
+    box-shadow: 0 10px 40px rgba(90, 201, 190, 0.4);
+  }
+
+  .hover-shadow-coral:hover {
+    box-shadow: 0 10px 40px rgba(255, 139, 122, 0.4);
+  }
+
+  .hover-shadow-pink:hover {
+    box-shadow: 0 10px 40px rgba(255, 107, 157, 0.4);
+  }
+
+  /* Ripple Effect on Click */
+  @keyframes ripple {
+    0% {
+      transform: scale(0);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(4);
+      opacity: 0;
+    }
+  }
+
+  .animate-ripple {
+    animation: ripple 0.6s ease-out;
+  }
+
+  /* Magnetic Hover Effect - Subtle Pull */
+  @keyframes magnetic-pull {
+    0%, 100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .magnetic-hover:hover {
+    animation: magnetic-pull 0.3s ease-in-out;
+  }
+
+  /* Glowing Border on Hover */
+  .glow-border {
+    position: relative;
+    transition: all 0.3s ease;
+  }
+
+  .glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(45deg, #9B7FD3, #5AC9BE, #FF8B7A, #FFD166, #FF6B9D);
+    background-size: 300% 300%;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+    animation: gradient-rotate 3s ease infinite;
+  }
+
+  .glow-border:hover::before {
+    opacity: 1;
+  }
+
+  @keyframes gradient-rotate {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  /* Bounce on Hover */
+  @keyframes bounce-hover {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  .bounce-hover:hover {
+    animation: bounce-hover 0.5s ease;
+  }
+
+  /* Scale & Glow on Hover */
+  .scale-glow {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .scale-glow:hover {
+    transform: scale(1.05);
+    box-shadow: 
+      0 0 20px rgba(155, 127, 211, 0.4),
+      0 0 40px rgba(90, 201, 190, 0.2),
+      0 0 60px rgba(255, 139, 122, 0.1);
+  }
+
+  /* Text Gradient on Hover */
+  .text-gradient-hover {
+    background: linear-gradient(135deg, #9B7FD3, #5AC9BE, #FF8B7A);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-position 0.3s ease;
+  }
+
+  .text-gradient-hover:hover {
+    background-position: 100% 100%;
+  }
+
+  /* Hover Effects - Enhanced Animations */
+  .hover-lift:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

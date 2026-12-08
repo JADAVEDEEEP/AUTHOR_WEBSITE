@@ -1,0 +1,19 @@
+{
+  "name": "anubhav-author-studio-integration",
+  "version": "1.0.0",
+  "description": "Based on the two supplied Figma Make exports, not a rewrite in Next.js. The apps remain separate so their existing styling and component trees do not collide. Both use the same Supabase Edge Function and existing KV database.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  }
+}

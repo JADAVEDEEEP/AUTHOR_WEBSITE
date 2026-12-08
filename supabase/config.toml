@@ -1,0 +1,3 @@
+project_id = "anubhav-author-studio"
+[functions.make-server-496a46c9]
+verify_jwt = true
