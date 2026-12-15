@@ -14,6 +14,7 @@ import { Shop } from "./pages/Shop";
 import { Newsletter } from "./pages/Newsletter";
 import { Contact } from "./pages/Contact";
 import { AuthProvider } from "./lib/auth";
+import { PageTracker } from "./components/PageTracker";
 import { Login, Register, ForgotPassword, Account, RequireAuth } from "./pages/Auth";
 
 const demo=(import.meta as any).env.VITE_ENABLE_DEMO_PAGES === "true" && (import.meta as any).env.DEV;
@@ -24,6 +25,7 @@ export default function App() {
     <Router>
       <div className="min-h-screen flex flex-col relative">
         <SideAnimations />
+        <PageTracker />
         <Header />
         <main className="flex-1">
           <Routes>

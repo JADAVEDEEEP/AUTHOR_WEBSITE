@@ -4,6 +4,7 @@ import { cors } from "npm:hono/cors";
 import { logger } from "npm:hono/logger";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as kv from "./kv_store.tsx";
+import { registerAnalytics } from "./analytics.ts";
 import { requireAuth, requireAdmin } from "./auth.tsx";
 import {
   generateMembershipCode,
@@ -1481,6 +1482,8 @@ app.put("/make-server-496a46c9/admin/orders/:id", async (c) => {
 // ============================================
 // 🏥 HEALTH CHECK
 // ============================================
+
+registerAnalytics(app, requireAdmin);
 
 app.get("/make-server-496a46c9/health", (c) => {
   return c.json({ status: "ok", timestamp: new Date().toISOString() });

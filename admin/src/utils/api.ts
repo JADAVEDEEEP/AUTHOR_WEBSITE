@@ -305,3 +305,6 @@ export const authorProfile = {
  get:async()=>handleResponse(await fetch(`${API_BASE}/profile`,{headers:getAuthHeader()})),
  save:async(profile:any)=>handleResponse(await fetch(`${API_BASE}/admin/profile`,{method:'PUT',headers:getAuthHeader(),body:JSON.stringify(profile)})),
 };
+export const analytics = {
+ get: async (days: 7 | 30 | 90) => handleResponse(await fetch(`${API_BASE}/admin/analytics?days=${days}`, { headers: getAuthHeader() })),
+};
