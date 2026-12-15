@@ -143,7 +143,21 @@ export function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [verifying, setVerifying] = useState(false);
-  if (session && !verifying) return <Navigate to={from} replace />;
+  const [mode, setMode] = useState<'code' | 'password'>('code');
+  const [codeSent, setCodeSent] = useState(false);
+  if (session && !verifying && !codeSent) return <Navigate to={from} replace />;
+
+  // Passwordless sign-in: only existing accounts get a code (no account is created here).
+  async function sendLoginCode(e?: FormEvent) {
+    e?.preventDefault(); setError('');
+    if (typoSuggestion(email)) return setError(`Please check your email address. Did you mean ${typoSuggestion(email)}?`);
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
+    setBusy(false);
+    // Don't reveal whether the account exists; only surface rate limits.
+    if (error && /rate|too many|security purposes/i.test(error.message)) return setError(friendly(error.message));
+    setCodeSent(true);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
@@ -168,8 +182,36 @@ export function Login() {
     </Shell>
   );
 
+  if (codeSent) return (
+    <Shell title="Enter your sign-in code" subtitle="If an account exists for this email, we've sent it a code." footer={<button className="auth-text-btn" onClick={() => setCodeSent(false)}>Use a different email</button>}>
+      <CodeStep email={email.trim()} label="Sign-in code"
+        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' }); if (error) return friendly(error.message); navigate(from, { replace: true }); }}
+        onResend={async () => { const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } }); if (error && /rate|too many|security purposes/i.test(error.message)) return friendly(error.message); }} />
+    </Shell>
+  );
+
+  const tabs = (
+    <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
+      <button type="button" role="tab" aria-selected={mode === 'code'} className={mode === 'code' ? 'active' : ''} onClick={() => { setMode('code'); setError(''); }}>Email code</button>
+      <button type="button" role="tab" aria-selected={mode === 'password'} className={mode === 'password' ? 'active' : ''} onClick={() => { setMode('password'); setError(''); }}>Password</button>
+    </div>
+  );
+
+  if (mode === 'code') return (
+    <Shell title="Welcome back" subtitle="Sign in to your reader account." footer={<>New here? <Link to="/register">Create an account</Link></>}>
+      {tabs}
+      <form onSubmit={sendLoginCode} className="auth-form">
+        <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        <p className="auth-hint">We'll email you a 6-digit code. No password needed.</p>
+        <Status error={error} info="" />
+        <button className="auth-btn" disabled={busy}>{busy ? 'Sending code…' : 'Send sign-in code'}</button>
+      </form>
+    </Shell>
+  );
+
   return (
     <Shell title="Welcome back" subtitle="Sign in to your reader account." footer={<>New here? <Link to="/register">Create an account</Link></>}>
+      {tabs}
       <form onSubmit={submit} className="auth-form">
         <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field id="password" label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" />

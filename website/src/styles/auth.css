@@ -115,3 +115,9 @@
 .auth-text-btn:disabled { opacity: .55; cursor: default; text-decoration: none; }
 .auth-suggest { margin-top: -8px; text-align: left; background: #fff7e0; border-left: 4px solid #d9a33a; padding: 8px 12px; font-size: 14px; cursor: pointer; }
 @media (min-width: 640px) { .auth-otp { font-size: 34px; } }
+
+/* Sign-in method switch */
+.auth-tabs { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--urasawa-black, #0a0a08); }
+.auth-tabs button { padding: 12px 8px; min-height: 44px; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; background: #fff; color: var(--urasawa-black, #0a0a08); cursor: pointer; transition: background .15s, color .15s; }
+.auth-tabs button + button { border-left: 2px solid var(--urasawa-black, #0a0a08); }
+.auth-tabs button.active { background: var(--urasawa-black, #0a0a08); color: #fff; }
