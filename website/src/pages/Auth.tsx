@@ -44,7 +44,7 @@ function Field({ id, label, type = 'text', value, onChange, autoComplete, minLen
     <div className="auth-field">
       <label htmlFor={id}>{label}</label>
       <div className="auth-input-wrap">
-        <input id={id} name={id} type={isPw && show ? 'text' : type} value={value} required autoComplete={autoComplete} minLength={minLength} maxLength={isPw ? 72 : 254} onChange={(e) => onChange(e.target.value)} />
+        <input id={id} name={id} type={isPw && show ? 'text' : type} value={value} required autoComplete={autoComplete} autoCapitalize={type === 'text' && !isPw ? undefined : 'none'} autoCorrect="off" spellCheck={false} minLength={minLength} maxLength={isPw ? 72 : 254} onChange={(e) => onChange(e.target.value)} />
         {isPw && (
           <button type="button" className="auth-eye" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
