@@ -22,8 +22,8 @@ export default function App() {
             }
           />
           {/* Default to login page since user already registered */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Navigate to="/admin" replace />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
         <Toaster />
       </AuthProvider>

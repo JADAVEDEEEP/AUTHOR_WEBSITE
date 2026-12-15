@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -15,8 +15,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const { login } = useAuth();
+  const { login, user, loading: sessionLoading } = useAuth();
   const navigate = useNavigate();
+
+  // Already signed in as admin: go straight to the dashboard.
+  if (!sessionLoading && user?.role === 'admin') return <Navigate to="/admin" replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,10 +27,9 @@ export default function Login() {
     setLoading(true);
 
     try {
-      console.log('🔐 Attempting login with:', email);
       await login(email, password);
       toast.success('Login successful');
-      navigate('/admin');
+      navigate('/admin', { replace: true });
     } catch (err: any) {
       console.error('❌ Login error:', err);
       
