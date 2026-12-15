@@ -54,7 +54,13 @@ app.use("*", logger(console.log));
 app.use(
   "/*",
   cors({
-    origin: "*",
+    // Only our own sites may call this API from a browser. Add the custom domain via ALLOWED_ORIGINS.
+    origin: (origin) => {
+      const allowed = (Deno.env.get("ALLOWED_ORIGINS") || "https://anubhav-author-website.vercel.app,https://anubhav-author-admin.vercel.app")
+        .split(",").map((o) => o.trim()).filter(Boolean);
+      if (allowed.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin)) return origin;
+      return null;
+    },
     allowHeaders: ["Content-Type", "Authorization", "apikey", "x-client-info"],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     exposeHeaders: ["Content-Length"],
@@ -134,6 +140,8 @@ app.post("/make-server-496a46c9/auth/register", async (c) => {
  * POST /make-server-496a46c9/auth/login
  */
 app.post("/make-server-496a46c9/auth/login", async (c) => {
+  // Retired: clients sign in directly with Supabase Auth (rate-limited, JWT-based).
+  if (true) return c.json({ error: "Use Supabase Auth to sign in" }, 410);
   try {
     const { email, password } = await c.req.json();
 
@@ -188,16 +196,26 @@ app.get("/make-server-496a46c9/auth/me", async (c) => {
     return c.json({ error: auth.error || "Unauthorized" }, 401);
   }
 
-  const userData = await kv.get(`user:${auth.user.id}`);
+  let userData = await kv.get(`user:${auth.user.id}`);
 
-  return c.json({
-    user: userData || {
+  // First visit after sign-up: create the reader profile server-side.
+  // The role is always "user" here; admin is only granted by the owner in the database.
+  if (!userData) {
+    userData = {
       id: auth.user.id,
       email: auth.user.email,
-      name: auth.user.user_metadata?.name || "",
+      name: sanitizeInput(String(auth.user.user_metadata?.name || "")).slice(0, 80),
       role: "user",
-    },
-  });
+      membershipActive: false,
+      membershipExpiry: null,
+      redeemedCodes: [],
+      createdAt: new Date().toISOString(),
+    };
+    await kv.set(`user:${auth.user.id}`, userData);
+  }
+
+  const { id, email, name, role, membershipActive, membershipExpiry } = userData;
+  return c.json({ user: { id, email, name, role, membershipActive, membershipExpiry } });
 });
 
 // ============================================

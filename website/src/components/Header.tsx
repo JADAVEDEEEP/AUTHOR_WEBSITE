@@ -2,10 +2,15 @@ import { Link, useLocation } from "react-router-dom";
 import { ShoppingCart, Menu, X, Eye } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { User } from "lucide-react";
+import { useAuth } from "../lib/auth";
+import "../styles/auth.css";
 
 export function Header() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { session } = useAuth();
+  const account = session ? { name: "My account", path: "/account" } : { name: "Sign in", path: "/login" };
 
   const navLinks = [
     { name: "Home", path: "/" },
@@ -117,6 +122,7 @@ export function Header() {
                 />
               </Link>
             ))}
+            <Link to={account.path} className="header-account"><User className="w-4 h-4" />{account.name}</Link>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -166,6 +172,7 @@ export function Header() {
                   {link.name}
                 </Link>
               ))}
+              <Link to={account.path} onClick={() => setMobileMenuOpen(false)} className="block py-3 px-4 font-bold text-sm uppercase tracking-wide border-l-4 border-[--urasawa-purple] bg-[--urasawa-gray-light]">{account.name}</Link>
             </motion.nav>
           )}
         </AnimatePresence>

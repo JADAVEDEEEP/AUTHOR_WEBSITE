@@ -13,11 +13,14 @@ import { Membership } from "./pages/Membership";
 import { Shop } from "./pages/Shop";
 import { Newsletter } from "./pages/Newsletter";
 import { Contact } from "./pages/Contact";
+import { AuthProvider } from "./lib/auth";
+import { Login, Register, ForgotPassword, ResetPassword, Account, RequireAuth } from "./pages/Auth";
 
 const demo=(import.meta as any).env.VITE_ENABLE_DEMO_PAGES === "true" && (import.meta as any).env.DEV;
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
+    <AuthProvider>
     <Router>
       <div className="min-h-screen flex flex-col relative">
         <SideAnimations />
@@ -34,12 +37,18 @@ export default function App() {
             <Route path="/shop" element={demo ? <Shop/> : <Navigate to="/about" replace/>} />
             <Route path="/newsletter" element={demo ? <Newsletter/> : <Navigate to="/about" replace/>} />
             <Route path="/contact" element={demo ? <Contact/> : <Navigate to="/about" replace/>} />
+            <Route path="/login" element={<Login/>} />
+            <Route path="/register" element={<Register/>} />
+            <Route path="/forgot-password" element={<ForgotPassword/>} />
+            <Route path="/reset-password" element={<ResetPassword/>} />
+            <Route path="/account" element={<RequireAuth><Account/></RequireAuth>} />
           <Route path="*" element={<section className="max-w-7xl mx-auto px-6 py-20"><h1>Page not found</h1></section>}/>
           </Routes>
         </main>
         <Footer />
       </div>
     </Router>
+    </AuthProvider>
     </MotionConfig>
   );
 }
