@@ -1,3 +1,20 @@
 project_id = "anubhav-author-studio"
 [functions.make-server-496a46c9]
 verify_jwt = true
+
+[auth]
+additional_redirect_urls = ["https://anubhav-author-website.vercel.app/**"]
+
+# Custom SMTP for auth emails (confirmation, password reset).
+# The password is read from the SUPABASE_AUTH_SMTP_PASS environment variable; never commit it.
+[auth.email.smtp]
+enabled = true
+host = "smtp.gmail.com"
+port = 465
+user = "deepjadav71691@gmail.com"
+pass = "env(SUPABASE_AUTH_SMTP_PASS)"
+admin_email = "deepjadav71691@gmail.com"
+sender_name = "Anubhav Raval"
+
+[auth.rate_limit]
+email_sent = 30
