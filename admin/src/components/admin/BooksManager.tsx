@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { toast } from 'sonner@2.0.3';
 import { Pencil, Trash2, Plus, BookOpen } from 'lucide-react';
 import { Badge } from '../ui/badge';
+import { ImageUrlField } from './ImageUrlField';
 
 const statusLabels = {'draft':'Private draft','work-in-progress':'Work in progress','upcoming':'Upcoming','pre-release':'Pre-release','published':'Published','archived':'Archived'};
 const extraFields = ['backCover','spineImage','fullWrap','artistCredit','publisher','isbn','language','excerpt','goodreadsUrl'] as const;
@@ -205,16 +206,7 @@ export function BooksManager() {
                 />
               </div>
 
-              <div>
-                <Label htmlFor="coverImage">Cover Image URL</Label>
-                <Input
-                  id="coverImage"
-                  type="url"
-                  value={formData.coverImage}
-                  onChange={(e) => setFormData({ ...formData, coverImage: e.target.value })}
-                  placeholder="https://example.com/cover.jpg"
-                />
-              </div>
+              <ImageUrlField id="coverImage" label="Front cover" folder="covers" value={formData.coverImage} onChange={(url) => setFormData({ ...formData, coverImage: url })} />
 
               <div>
                 <Label htmlFor="categories">Categories (comma-separated)</Label>
@@ -232,7 +224,7 @@ export function BooksManager() {
                 <p className="text-xs">Private drafts and archived books never appear on the public website.</p>
                 <label className="flex gap-2 items-center"><input type="checkbox" checked={formData.featured} onChange={e=>setFormData({...formData,featured:e.target.checked})}/> Feature on homepage</label>
               </div>
-              {extraFields.map(k=><div key={k}><Label htmlFor={k}>{({backCover:'Back cover URL',spineImage:'Spine image URL',fullWrap:'Full-wrap artwork URL',artistCredit:'Artist credit',publisher:'Publisher',isbn:'ISBN',language:'Language',excerpt:'Public excerpt',goodreadsUrl:'Goodreads book URL'})[k]}</Label>{k==='excerpt'?<Textarea id={k} rows={5} value={formData[k]} onChange={e=>setFormData({...formData,[k]:e.target.value})}/>:<Input id={k} type={['backCover','spineImage','fullWrap','goodreadsUrl'].includes(k)?'url':'text'} value={formData[k]} onChange={e=>setFormData({...formData,[k]:e.target.value})}/>}</div>)}
+              {extraFields.map(k=>['backCover','spineImage','fullWrap'].includes(k)?<ImageUrlField key={k} id={k} folder="covers" label={({backCover:'Back cover',spineImage:'Spine image',fullWrap:'Full-wrap artwork'} as Record<string,string>)[k]} value={formData[k]} onChange={url=>setFormData({...formData,[k]:url})}/>:<div key={k}><Label htmlFor={k}>{({backCover:'Back cover URL',spineImage:'Spine image URL',fullWrap:'Full-wrap artwork URL',artistCredit:'Artist credit',publisher:'Publisher',isbn:'ISBN',language:'Language',excerpt:'Public excerpt',goodreadsUrl:'Goodreads book URL'})[k]}</Label>{k==='excerpt'?<Textarea id={k} rows={5} value={formData[k]} onChange={e=>setFormData({...formData,[k]:e.target.value})}/>:<Input id={k} type={['backCover','spineImage','fullWrap','goodreadsUrl'].includes(k)?'url':'text'} value={formData[k]} onChange={e=>setFormData({...formData,[k]:e.target.value})}/>}</div>)}
               <div>
                 <Label>Booksellers / pre-order links</Label>
                 {formData.buyLinks.map((r,i)=><div key={i} className="flex gap-2 mb-2"><Input aria-label="Retailer name" placeholder="Amazon, Notion Press, Flipkart..." value={r.platform} required onChange={e=>setFormData({...formData,buyLinks:formData.buyLinks.map((x,j)=>i===j?{...x,platform:e.target.value}:x)})}/><Input aria-label="Book URL" type="url" placeholder="https://..." required value={r.url} onChange={e=>setFormData({...formData,buyLinks:formData.buyLinks.map((x,j)=>i===j?{...x,url:e.target.value}:x)})}/><Button type="button" variant="outline" onClick={()=>setFormData({...formData,buyLinks:formData.buyLinks.filter((_,j)=>i!==j)})}>Remove</Button></div>)}

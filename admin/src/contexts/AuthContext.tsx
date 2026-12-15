@@ -23,7 +23,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const supabase = createClient(
+export const supabase = createClient(
   supabaseUrl,
   publicAnonKey
 );
