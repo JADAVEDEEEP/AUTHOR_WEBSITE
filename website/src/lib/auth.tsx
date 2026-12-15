@@ -16,6 +16,8 @@ type AuthState = {
   session: Session | null;
   reader: Reader | null;
   loading: boolean;
+  /** True only when this session was opened with an emailed code (JWT amr claim). */
+  otpVerified: boolean;
   recovering: boolean;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -34,6 +36,16 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || 'Request failed');
   return body;
+}
+
+/** Reads the sign-in methods (amr) from the signed JWT. A session counts as verified only if a code was used. */
+export function sessionUsedCode(s: Session | null) {
+  if (!s) return false;
+  try {
+    const part = s.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(part.padEnd(part.length + ((4 - (part.length % 4)) % 4), '=')));
+    return (payload.amr || []).some((m: any) => ['otp', 'recovery', 'magiclink', 'email/signup'].includes(m?.method));
+  } catch { return false; }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -65,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: AuthState = {
-    session, reader, loading, recovering,
+    session, reader, loading, recovering, otpVerified: sessionUsedCode(session),
     signOut: async () => { await supabase.auth.signOut(); setReader(null); setRecovering(false); },
     refresh: () => loadReader(session),
   };

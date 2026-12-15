@@ -135,89 +135,62 @@ function safeFrom(raw: unknown) {
 
 export function Login() {
   usePageMeta('Sign in', 'Sign in to your reader account.');
-  const { session } = useAuth();
+  const { session, otpVerified } = useAuth();
   const navigate = useNavigate();
   const from = safeFrom((useLocation().state as any)?.from);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [verifying, setVerifying] = useState(false);
-  const [mode, setMode] = useState<'code' | 'password'>('code');
-  const [codeSent, setCodeSent] = useState(false);
-  if (session && !verifying && !codeSent) return <Navigate to={from} replace />;
+  const [step, setStep] = useState<'credentials' | 'code'>('credentials');
+  const [codeType, setCodeType] = useState<'email' | 'signup'>('email');
+  if (session && otpVerified) return <Navigate to={from} replace />;
 
-  // Passwordless sign-in: only existing accounts get a code (no account is created here).
-  async function sendLoginCode(e?: FormEvent) {
-    e?.preventDefault(); setError('');
-    if (typoSuggestion(email)) return setError(`Please check your email address. Did you mean ${typoSuggestion(email)}?`);
-    setBusy(true);
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
-    setBusy(false);
-    // Don't reveal whether the account exists; only surface rate limits.
-    if (error && /rate|too many|security purposes/i.test(error.message)) return setError(friendly(error.message));
-    setCodeSent(true);
-  }
-
+  // Step 1: check email + password. Step 2: a 6-digit code emailed to the account. Only both together sign you in.
   async function submit(e: FormEvent) {
-    e.preventDefault(); setError(''); setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    e.preventDefault(); setError('');
+    const addr = email.trim();
+    const typo = typoSuggestion(addr);
+    if (typo) return setError(`Please check your email address. Did you mean ${typo}?`);
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: addr, password });
     if (error && /email not confirmed/i.test(error.message)) {
-      // Account exists but was never verified: send a fresh code and verify here.
-      const r = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+      const r = await supabase.auth.resend({ type: 'signup', email: addr });
       setBusy(false);
       if (r.error) return setError(friendly(r.error.message));
-      return setVerifying(true);
+      setCodeType('signup'); return setStep('code');
     }
+    if (error) { setBusy(false); return setError(friendly(error.message)); }
+    // Password is correct. Drop that session on this device; the account opens only after the code.
+    await supabase.auth.signOut({ scope: 'local' });
+    const otp = await supabase.auth.signInWithOtp({ email: addr, options: { shouldCreateUser: false } });
     setBusy(false);
-    if (error) return setError(friendly(error.message));
-    navigate(from, { replace: true });
+    if (otp.error) return setError(friendly(otp.error.message));
+    setPassword(''); setCodeType('email'); setStep('code');
   }
 
-  if (verifying) return (
-    <Shell title="Verify your email" subtitle="One last step before you can sign in.">
-      <CodeStep email={email.trim()} label="Verification code"
-        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' }); if (error) return friendly(error.message); navigate(from, { replace: true }); }}
-        onResend={async () => { const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() }); if (error) return friendly(error.message); }} />
-    </Shell>
-  );
-
-  if (codeSent) return (
-    <Shell title="Enter your sign-in code" subtitle="If an account exists for this email, we've sent it a code." footer={<button className="auth-text-btn" onClick={() => setCodeSent(false)}>Use a different email</button>}>
+  if (step === 'code') return (
+    <Shell title="Enter your sign-in code" subtitle="Your password is correct. One more step to keep your account safe."
+      footer={<button className="auth-text-btn" onClick={() => { setStep('credentials'); setError(''); }}>Back to sign in</button>}>
       <CodeStep email={email.trim()} label="Sign-in code"
-        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' }); if (error) return friendly(error.message); navigate(from, { replace: true }); }}
-        onResend={async () => { const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } }); if (error && /rate|too many|security purposes/i.test(error.message)) return friendly(error.message); }} />
-    </Shell>
-  );
-
-  const tabs = (
-    <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
-      <button type="button" role="tab" aria-selected={mode === 'code'} className={mode === 'code' ? 'active' : ''} onClick={() => { setMode('code'); setError(''); }}>Email code</button>
-      <button type="button" role="tab" aria-selected={mode === 'password'} className={mode === 'password' ? 'active' : ''} onClick={() => { setMode('password'); setError(''); }}>Password</button>
-    </div>
-  );
-
-  if (mode === 'code') return (
-    <Shell title="Welcome back" subtitle="Sign in to your reader account." footer={<>New here? <Link to="/register">Create an account</Link></>}>
-      {tabs}
-      <form onSubmit={sendLoginCode} className="auth-form">
-        <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        <p className="auth-hint">We'll email you a 6-digit code. No password needed.</p>
-        <Status error={error} info="" />
-        <button className="auth-btn" disabled={busy}>{busy ? 'Sending code…' : 'Send sign-in code'}</button>
-      </form>
+        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: codeType }); if (error) return friendly(error.message); navigate(from, { replace: true }); }}
+        onResend={async () => {
+          const { error } = codeType === 'signup'
+            ? await supabase.auth.resend({ type: 'signup', email: email.trim() })
+            : await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
+          if (error) return friendly(error.message);
+        }} />
     </Shell>
   );
 
   return (
-    <Shell title="Welcome back" subtitle="Sign in to your reader account." footer={<>New here? <Link to="/register">Create an account</Link></>}>
-      {tabs}
+    <Shell title="Welcome back" subtitle="Sign in with your email and password. We'll then email you a code." footer={<>New here? <Link to="/register">Create an account</Link></>}>
       <form onSubmit={submit} className="auth-form">
         <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field id="password" label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
         <Link to="/forgot-password" className="auth-link-right">Forgot password?</Link>
         <Status error={error} info="" />
-        <button className="auth-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button className="auth-btn" disabled={busy}>{busy ? 'Checking…' : 'Continue'}</button>
       </form>
     </Shell>
   );
@@ -360,9 +333,9 @@ export function Account() {
 
 /** Wrap pages that need a signed-in reader. */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, otpVerified, loading } = useAuth();
   const location = useLocation();
   if (loading) return <section className="auth-page"><p className="auth-subtitle">Loading…</p></section>;
-  if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!session || !otpVerified) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <>{children}</>;
 }

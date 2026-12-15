@@ -9,8 +9,8 @@ import "../styles/auth.css";
 export function Header() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { session } = useAuth();
-  const account = session ? { name: "My account", path: "/account" } : { name: "Sign in", path: "/login" };
+  const { session, otpVerified } = useAuth();
+  const account = session && otpVerified ? { name: "My account", path: "/account" } : { name: "Sign in", path: "/login" };
 
   const navLinks = [
     { name: "Home", path: "/" },
