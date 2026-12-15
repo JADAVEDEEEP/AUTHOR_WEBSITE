@@ -3,8 +3,10 @@ import {useState,useEffect} from 'react';
 import {motion} from 'motion/react';
 import {ArrowLeft,ExternalLink} from 'lucide-react';
 import {useCatalog,cover,labels,safeUrl} from '../lib/catalog';
+import {usePageMeta} from "../lib/seo";
 export function BookDetail(){
  const {id}=useParams();const {books,loading,error}=useCatalog(id);const book=books[0];const [selected,setSelected]=useState(0);
+ usePageMeta(book?.title,book?.tagline||book?.description,book?safeUrl(book.coverImage)||undefined:undefined);
  useEffect(()=>setSelected(0),[id]);useEffect(()=>{if(book)document.title=`${book.title} | Anubhav Raval`;return ()=>{document.title='Anubhav Raval | Author';};},[book]);
  if(loading||error||!book)return <section className="max-w-7xl mx-auto px-6 py-20"><Link to="/books">← Back to books</Link><p role={error?'alert':'status'}>{loading?'Loading book…':error||'Book not found.'}</p></section>;
  const images=[{name:'Front cover',url:cover(book)},{name:'Back cover',url:safeUrl(book.backCover)},{name:'Spine',url:safeUrl(book.spineImage)},{name:'Full wrap',url:safeUrl(book.fullWrap)}].filter(i=>i.url);

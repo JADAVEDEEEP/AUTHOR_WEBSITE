@@ -6,7 +6,7 @@ import { TrendingUp, Users, BookOpen, Eye, Download, Calendar } from 'lucide-rea
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 export function AnalyticsManager() {
-  return <section><h1>Analytics</h1><p>Live visitor analytics are not connected in this release. No sample figures are shown.</p></section>;
+  return <section className="space-y-3"><h1>Analytics</h1><p>Visitor statistics (page views, visitors, top pages, countries, devices) are collected on the public website by Vercel Web Analytics.</p><p><a className="underline" href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer">Open the Vercel dashboard</a>, then choose the website project and the <strong>Analytics</strong> tab.</p></section>;
 }
 
 // Preserved visual design reference; not rendered by the admin dashboard.

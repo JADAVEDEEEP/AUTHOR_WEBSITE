@@ -1,4 +1,5 @@
 import {useCatalog,labels,cover} from "../lib/catalog";
+import {usePageMeta} from "../lib/seo";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { BookCard } from "../components/BookCard";
@@ -10,6 +11,7 @@ export function Books() {
   const [activeFilter, setActiveFilter] = useState("All");
 
   const {books,loading,error}=useCatalog();
+  usePageMeta("Books","All books by author Anubhav Raval: published, upcoming and works in progress.");
   const filters = ["All", ...Object.values(labels)];
   const filteredBooks = books.filter(book=>activeFilter==='All'||labels[book.status]===activeFilter);
 

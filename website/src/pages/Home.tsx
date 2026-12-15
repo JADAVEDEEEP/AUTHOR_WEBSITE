@@ -1,5 +1,6 @@
 import {useProfile} from "../lib/profile";
 import {useCatalog,cover,labels} from "../lib/catalog";
+import {usePageMeta} from "../lib/seo";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowRight, BookOpen, Users, Eye, AlertCircle } from "lucide-react";
@@ -9,6 +10,7 @@ import { RainbowDivider } from "../components/RainbowDivider";
 
 export function Home() {
   const {books,loading,error}=useCatalog();
+  usePageMeta();
   const {profile}=useProfile();
   const featuredBook=books.find(b=>b.featured)||books[0];
   const latestStories=books.filter(b=>b.id!==featuredBook?.id).slice(0,3);

@@ -258,6 +258,16 @@ app.get("/make-server-496a46c9/admin/books", async (c) => {
   try {return c.json({books:await kv.getByPrefix("book:")});} catch {return c.json({error:"Failed to fetch books"},500);}
 });
 
+// Only one book may be featured: unfeature every other book.
+async function clearOtherFeatured(keepId: string) {
+  const all = await kv.getByPrefix("book:");
+  for (const b of all || []) {
+    if (b?.id && b.id !== keepId && b.featured === true) {
+      await kv.set(`book:${b.id}`, { ...b, featured: false, updatedAt: new Date().toISOString() });
+    }
+  }
+}
+
 app.post("/make-server-496a46c9/admin/books", async (c) => {
   const authHeader = c.req.header("Authorization");
   const auth = await requireAdmin(authHeader);
@@ -279,6 +289,7 @@ app.post("/make-server-496a46c9/admin/books", async (c) => {
     };
 
     await kv.set(`book:${id}`, book);
+    if (book.featured) await clearOtherFeatured(id);
 
     return c.json({ message: "Book created successfully", book });
   } catch (err) {
@@ -317,6 +328,7 @@ app.put("/make-server-496a46c9/admin/books/:id", async (c) => {
     };
 
     await kv.set(`book:${id}`, updatedBook);
+    if (updatedBook.featured) await clearOtherFeatured(id);
 
     return c.json({ message: "Book updated successfully", book: updatedBook });
   } catch (err) {

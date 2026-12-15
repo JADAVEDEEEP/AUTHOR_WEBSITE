@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail, BookOpen } from 'lucide-react';
 import { useProfile } from '../lib/profile';
 import { safeUrl, useCatalog } from '../lib/catalog';
+import {usePageMeta} from "../lib/seo";
 import { useStories } from '../lib/stories';
 
 export function About() {
@@ -11,6 +12,7 @@ export function About() {
   const { stories, loading: storiesLoading } = useStories();
 
   const name = profile?.name?.trim() || 'Anubhav Raval';
+  usePageMeta('About', profile?.tagline || profile?.biography, safeUrl(profile?.photo || '') || undefined);
   const photo = profile ? safeUrl(profile.photo) : '';
   const goodreads = profile ? safeUrl(profile.goodreadsUrl) : '';
   const paragraphs = (profile?.biography || '')
