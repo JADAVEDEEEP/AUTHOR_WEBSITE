@@ -14,7 +14,7 @@ import { Shop } from "./pages/Shop";
 import { Newsletter } from "./pages/Newsletter";
 import { Contact } from "./pages/Contact";
 import { AuthProvider } from "./lib/auth";
-import { Login, Register, ForgotPassword, ResetPassword, Account, RequireAuth } from "./pages/Auth";
+import { Login, Register, ForgotPassword, Account, RequireAuth } from "./pages/Auth";
 
 const demo=(import.meta as any).env.VITE_ENABLE_DEMO_PAGES === "true" && (import.meta as any).env.DEV;
 export default function App() {
@@ -40,7 +40,7 @@ export default function App() {
             <Route path="/login" element={<Login/>} />
             <Route path="/register" element={<Register/>} />
             <Route path="/forgot-password" element={<ForgotPassword/>} />
-            <Route path="/reset-password" element={<ResetPassword/>} />
+            <Route path="/reset-password" element={<Navigate to="/forgot-password" replace/>} />
             <Route path="/account" element={<RequireAuth><Account/></RequireAuth>} />
           <Route path="*" element={<section className="max-w-7xl mx-auto px-6 py-20"><h1>Page not found</h1></section>}/>
           </Routes>

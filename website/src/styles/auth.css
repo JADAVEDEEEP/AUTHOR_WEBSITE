@@ -100,3 +100,18 @@
 /* Header account link */
 .header-account { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border: 2px solid var(--urasawa-black, #0a0a08); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin-left: 8px; transition: background .15s, color .15s; }
 .header-account:hover { background: var(--urasawa-black, #0a0a08); color: #fff; }
+
+/* OTP step */
+.auth-otp {
+  width: 100%;
+  font-family: "Courier New", monospace;
+  font-size: 28px; font-weight: 700; letter-spacing: .5em; text-align: center;
+  padding: 14px 8px 14px calc(8px + .5em);
+  border: 2px solid var(--urasawa-black, #0a0a08); background: #fff; border-radius: 0; outline: none;
+}
+.auth-otp:focus { border-color: var(--urasawa-purple); box-shadow: 0 0 0 3px rgba(123, 104, 166, .25); }
+.auth-hint { margin-top: 6px; font-size: 12px; color: var(--urasawa-gray-dark, #555); }
+.auth-text-btn { background: none; border: 0; padding: 8px; font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; justify-self: center; }
+.auth-text-btn:disabled { opacity: .55; cursor: default; text-decoration: none; }
+.auth-suggest { margin-top: -8px; text-align: left; background: #fff7e0; border-left: 4px solid #d9a33a; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+@media (min-width: 640px) { .auth-otp { font-size: 34px; } }

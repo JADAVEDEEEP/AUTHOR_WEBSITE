@@ -18,3 +18,16 @@ sender_name = "Anubhav Raval"
 
 [auth.rate_limit]
 email_sent = 30
+
+# Branded OTP emails (6-digit code, valid 10 minutes).
+[auth.email]
+otp_length = 6
+otp_expiry = 600
+
+[auth.email.template.confirmation]
+subject = "Your code to confirm your email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Your code to reset your password"
+content_path = "./supabase/templates/recovery.html"

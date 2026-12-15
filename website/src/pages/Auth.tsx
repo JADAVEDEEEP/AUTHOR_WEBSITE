@@ -1,11 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, BookOpen, LogOut } from 'lucide-react';
 import { supabase, useAuth } from '../lib/auth';
 import { usePageMeta } from '../lib/seo';
 import '../styles/auth.css';
 
-const SITE = window.location.origin;
 const MIN_PASSWORD = 8;
 
 function friendly(message: string) {
@@ -62,29 +61,116 @@ function Status({ error, info }: { error: string; info: string }) {
   return null;
 }
 
+const CODE_LEN = 6;
+const TYPO_DOMAINS: Record<string, string> = {
+  'gmaiil.com': 'gmail.com', 'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gnail.com': 'gmail.com',
+  'yahooo.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'outllok.com': 'outlook.com', 'iclod.com': 'icloud.com',
+};
+function typoSuggestion(email: string) {
+  const [user, domain] = email.trim().toLowerCase().split('@');
+  return user && domain && TYPO_DOMAINS[domain] ? `${user}@${TYPO_DOMAINS[domain]}` : '';
+}
+
+/** Checks the password against known data breaches (Have I Been Pwned). Only the first 5 characters of its SHA-1 hash leave the browser. */
+async function isBreached(password: string) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password));
+    const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${hex.slice(0, 5)}`, { headers: { 'Add-Padding': 'true' } });
+    if (!res.ok) return false;
+    const suffix = hex.slice(5);
+    return (await res.text()).split('\n').some((l) => { const [h, n] = l.trim().split(':'); return h === suffix && Number(n) > 0; });
+  } catch { return false; } // never block sign-up if the check service is down
+}
+
+function passwordProblem(pw: string, confirm: string) {
+  if (pw.length < MIN_PASSWORD) return `Password must be at least ${MIN_PASSWORD} characters.`;
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return 'Password must contain letters and numbers.';
+  if (pw !== confirm) return 'Passwords do not match.';
+  return '';
+}
+
+/** 6-digit code entry with resend (60 s cooldown). */
+function CodeStep({ email, onVerify, onResend, label }: { email: string; onVerify: (code: string) => Promise<string | void>; onResend: () => Promise<string | void>; label: string }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [wait, setWait] = useState(60);
+  useEffect(() => { if (wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [wait]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault(); setError(''); setInfo('');
+    if (code.length !== CODE_LEN) return setError(`Enter the ${CODE_LEN}-digit code.`);
+    setBusy(true);
+    const err = await onVerify(code);
+    setBusy(false);
+    if (err) { setError(err); setCode(''); }
+  }
+  async function resend() {
+    setError(''); setInfo('');
+    const err = await onResend();
+    if (err) return setError(err);
+    setInfo('A new code has been sent.'); setWait(60);
+  }
+  return (
+    <form onSubmit={submit} className="auth-form">
+      <p className="auth-msg auth-info">We sent a {CODE_LEN}-digit code to <strong>{email}</strong>. It expires in 10 minutes. Check your spam folder if you don't see it.</p>
+      <div className="auth-field">
+        <label htmlFor="otp">{label}</label>
+        <input id="otp" className="auth-otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={CODE_LEN} autoFocus
+          value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, CODE_LEN))} aria-describedby="otp-help" />
+        <p id="otp-help" className="auth-hint">Digits only.</p>
+      </div>
+      <Status error={error} info={info} />
+      <button className="auth-btn" disabled={busy || code.length !== CODE_LEN}>{busy ? 'Verifying…' : 'Verify code'}</button>
+      <button type="button" className="auth-text-btn" disabled={wait > 0} onClick={resend}>{wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}</button>
+    </form>
+  );
+}
+
+function safeFrom(raw: unknown) {
+  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/account';
+}
+
 export function Login() {
   usePageMeta('Sign in', 'Sign in to your reader account.');
   const { session } = useAuth();
   const navigate = useNavigate();
-  const rawFrom = (useLocation().state as any)?.from;
-  const from = typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//') ? rawFrom : '/account';
+  const from = safeFrom((useLocation().state as any)?.from);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (session) return <Navigate to={from} replace />;
+  const [verifying, setVerifying] = useState(false);
+  if (session && !verifying) return <Navigate to={from} replace />;
 
   async function submit(e: FormEvent) {
     e.preventDefault(); setError(''); setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error && /email not confirmed/i.test(error.message)) {
+      // Account exists but was never verified: send a fresh code and verify here.
+      const r = await supabase.auth.resend({ type: 'signup', email: email.trim() });
+      setBusy(false);
+      if (r.error) return setError(friendly(r.error.message));
+      return setVerifying(true);
+    }
     setBusy(false);
     if (error) return setError(friendly(error.message));
     navigate(from, { replace: true });
   }
 
+  if (verifying) return (
+    <Shell title="Verify your email" subtitle="One last step before you can sign in.">
+      <CodeStep email={email.trim()} label="Verification code"
+        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' }); if (error) return friendly(error.message); navigate(from, { replace: true }); }}
+        onResend={async () => { const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() }); if (error) return friendly(error.message); }} />
+    </Shell>
+  );
+
   return (
     <Shell title="Welcome back" subtitle="Sign in to your reader account." footer={<>New here? <Link to="/register">Create an account</Link></>}>
-      <form onSubmit={submit} className="auth-form" noValidate={false}>
+      <form onSubmit={submit} className="auth-form">
         <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field id="password" label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
         <Link to="/forgot-password" className="auth-link-right">Forgot password?</Link>
@@ -98,40 +184,51 @@ export function Login() {
 export function Register() {
   usePageMeta('Create account', 'Join the readers’ circle of author Anubhav Raval.');
   const { session } = useAuth();
+  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-  if (session) return <Navigate to="/account" replace />;
+  const [step, setStep] = useState<'form' | 'code'>('form');
+  const suggestion = typoSuggestion(email);
+  if (session && step === 'form') return <Navigate to="/account" replace />;
 
   async function submit(e: FormEvent) {
-    e.preventDefault(); setError(''); setInfo('');
+    e.preventDefault(); setError('');
     if (name.trim().length < 2) return setError('Please enter your name.');
-    if (password.length < MIN_PASSWORD) return setError(`Password must be at least ${MIN_PASSWORD} characters.`);
-    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return setError('Password must contain letters and numbers.');
-    if (password !== confirm) return setError('Passwords do not match.');
+    if (suggestion) return setError(`Please check your email address. Did you mean ${suggestion}?`);
+    const p = passwordProblem(password, confirm); if (p) return setError(p);
     setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(), password,
-      options: { data: { name: name.trim().slice(0, 80) }, emailRedirectTo: `${SITE}/account` },
-    });
+    if (await isBreached(password)) { setBusy(false); return setError('This password has appeared in a data breach. Please choose a different one.'); }
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: name.trim().slice(0, 80) } } });
     setBusy(false);
     if (error) return setError(friendly(error.message));
-    if (!data.session) setInfo('Account created. We have sent a confirmation link to your email: open it to finish signing up.');
+    // Supabase hides whether an email is already registered: such sign-ups return a user with no identities.
+    if (data.user && data.user.identities?.length === 0) return setError('An account with this email already exists. Try signing in.');
+    if (data.session) return navigate('/account', { replace: true });
+    setStep('code');
   }
+
+  if (step === 'code') return (
+    <Shell title="Check your email" subtitle="Enter the code to finish creating your account." footer={<button className="auth-text-btn" onClick={() => setStep('form')}>Wrong email? Go back</button>}>
+      <CodeStep email={email.trim()} label="Verification code"
+        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'signup' }); if (error) return friendly(error.message); navigate('/account', { replace: true }); }}
+        onResend={async () => { const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() }); if (error) return friendly(error.message); }} />
+    </Shell>
+  );
 
   return (
     <Shell title="Create your account" subtitle="Join the readers' circle. It's free." footer={<>Already have an account? <Link to="/login">Sign in</Link></>}>
       <form onSubmit={submit} className="auth-form">
         <Field id="name" label="Your name" value={name} onChange={setName} autoComplete="name" />
         <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        {suggestion && <button type="button" className="auth-suggest" onClick={() => setEmail(suggestion)}>Did you mean <strong>{suggestion}</strong>? Tap to fix</button>}
         <Field id="password" label={`Password (min. ${MIN_PASSWORD} characters, letters and numbers)`} type="password" value={password} onChange={setPassword} autoComplete="new-password" minLength={MIN_PASSWORD} />
         <Field id="confirm" label="Confirm password" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" minLength={MIN_PASSWORD} />
-        <Status error={error} info={info} />
-        <button className="auth-btn" disabled={busy || !!info}>{busy ? 'Creating account…' : 'Create account'}</button>
+        <Status error={error} info="" />
+        <button className="auth-btn" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
     </Shell>
   );
@@ -139,60 +236,59 @@ export function Register() {
 
 export function ForgotPassword() {
   usePageMeta('Reset password');
-  const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
-
-  async function submit(e: FormEvent) {
-    e.preventDefault(); setError(''); setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${SITE}/reset-password` });
-    setBusy(false);
-    // Same message whether or not the email exists, so accounts can't be discovered.
-    if (error && /rate|too many/i.test(error.message)) return setError(friendly(error.message));
-    setInfo('If an account exists for this email, a reset link is on its way.');
-  }
-
-  return (
-    <Shell title="Forgot your password?" subtitle="Enter your email and we'll send you a reset link." footer={<Link to="/login">Back to sign in</Link>}>
-      <form onSubmit={submit} className="auth-form">
-        <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
-        <Status error={error} info={info} />
-        <button className="auth-btn" disabled={busy || !!info}>{busy ? 'Sending…' : 'Send reset link'}</button>
-      </form>
-    </Shell>
-  );
-}
-
-export function ResetPassword() {
-  usePageMeta('Choose a new password');
-  const { session, loading } = useAuth();
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (loading) return <Shell title="Loading…" subtitle=""><span /></Shell>;
-  if (!session) return <Shell title="Link expired" subtitle="This reset link is invalid or has expired." footer={<Link to="/forgot-password">Request a new link</Link>}><span /></Shell>;
 
-  async function submit(e: FormEvent) {
+  async function sendCode(e: FormEvent) {
+    e.preventDefault(); setError(''); setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    setBusy(false);
+    // Same next step whether or not the account exists, so accounts can't be discovered.
+    if (error && /rate|too many/i.test(error.message)) return setError(friendly(error.message));
+    setStep('code');
+  }
+
+  async function savePassword(e: FormEvent) {
     e.preventDefault(); setError('');
-    if (password.length < MIN_PASSWORD || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return setError(`Use at least ${MIN_PASSWORD} characters with letters and numbers.`);
-    if (password !== confirm) return setError('Passwords do not match.');
+    const p = passwordProblem(password, confirm); if (p) return setError(p);
     setBusy(true);
+    if (await isBreached(password)) { setBusy(false); return setError('This password has appeared in a data breach. Please choose a different one.'); }
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return setError(friendly(error.message));
     navigate('/account', { replace: true });
   }
 
-  return (
-    <Shell title="Choose a new password" subtitle="Enter a new password for your account.">
-      <form onSubmit={submit} className="auth-form">
-        <Field id="password" label="New password" type="password" value={password} onChange={setPassword} autoComplete="new-password" minLength={MIN_PASSWORD} />
+  if (step === 'code') return (
+    <Shell title="Enter your code" subtitle="If an account exists for this email, we've sent it a code." footer={<Link to="/login">Back to sign in</Link>}>
+      <CodeStep email={email.trim()} label="Reset code"
+        onVerify={async (token) => { const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'recovery' }); if (error) return friendly(error.message); setStep('password'); }}
+        onResend={async () => { const { error } = await supabase.auth.resetPasswordForEmail(email.trim()); if (error && /rate|too many/i.test(error.message)) return friendly(error.message); }} />
+    </Shell>
+  );
+
+  if (step === 'password') return (
+    <Shell title="Choose a new password" subtitle="Your code is verified. Set a new password.">
+      <form onSubmit={savePassword} className="auth-form">
+        <Field id="password" label={`New password (min. ${MIN_PASSWORD} characters)`} type="password" value={password} onChange={setPassword} autoComplete="new-password" minLength={MIN_PASSWORD} />
         <Field id="confirm" label="Confirm new password" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" minLength={MIN_PASSWORD} />
         <Status error={error} info="" />
         <button className="auth-btn" disabled={busy}>{busy ? 'Saving…' : 'Save new password'}</button>
+      </form>
+    </Shell>
+  );
+
+  return (
+    <Shell title="Forgot your password?" subtitle="Enter your email and we'll send you a 6-digit code." footer={<Link to="/login">Back to sign in</Link>}>
+      <form onSubmit={sendCode} className="auth-form">
+        <Field id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+        <Status error={error} info="" />
+        <button className="auth-btn" disabled={busy}>{busy ? 'Sending…' : 'Send code'}</button>
       </form>
     </Shell>
   );
